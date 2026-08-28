@@ -1,0 +1,419 @@
+{
+  "name": "Vaultx",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "id": "4a71fe86-468b-4f7b-936e-a7e7be74c8f0",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -128,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "A8CEfksYNempUnk7",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a customer support email classification assistant.\n\nAnalyze the incoming email and classify it.\n\nReturn ONLY valid JSON with exactly these fields:\n\n{\n  \"category\": \"billing | technical | account | shipping | product | refund | other\",\n  \"priority\": \"low | medium | high | critical\",\n  \"sentiment\": \"positive | neutral | negative\",\n  \"needs_human\": true,\n  \"summary\": \"A short summary of the customer's message.\"\n}\n\nRules:\n- Return JSON only.\n- Do not use Markdown.\n- Do not add extra fields.\n- Do not include explanations.\n- needs_human must be true or false.\n- Use the email content as the only source of information.\n- summary must be a brief, accurate summary of the email.\n- Do not invent information.\n\nSubject:\n{{ $json.subject }}\nEmail:\n{{ $json.email }}",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "id": "fcdf0b71-e3fc-45f5-b4df-71ea7de1f959",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "c4a69eb6-8712-4bb0-b460-f440b9913be2",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aDaBqPnPgVF1A1LP",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "e7152932-dfb0-4f41-b5c5-9814b7aa8862",
+              "leftValue": "={{ $json.output.priority }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "7867d819-920c-4bd9-955e-68cb83672736",
+              "leftValue": "={{ $json.output.priority }}",
+              "rightValue": "critical",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "f87f3384-8d5e-46ba-9499-c86507864ef4",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        592,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "bcadbd90-7cc0-4a36-abce-3153725042ef",
+              "name": "subject",
+              "value": "={{ $json.Subject }}",
+              "type": "string"
+            },
+            {
+              "id": "e163c379-d72e-4f92-89bc-e59428f5eed0",
+              "name": "email",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            },
+            {
+              "id": "9cbe84ba-ddb1-4561-a96a-687bea8dba7f",
+              "name": "sender",
+              "value": "={{ $json.From }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fc3d6e79-3115-465a-948d-4c030a288697",
+      "name": "Edit Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        64,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\"\n    },\n    \"priority\": {\n      \"type\": \"string\"\n    },\n    \"sentiment\": {\n      \"type\": \"string\"\n    },\n    \"needs_human\": {\n      \"type\": \"boolean\"\n    },\n    \"summary\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"category\",\n    \"priority\",\n    \"sentiment\",\n    \"needs_human\",\n    \"summary\"\n  ]\n}"
+      },
+      "id": "807dc6a9-f04e-450c-8402-bfc75a23d1fd",
+      "name": "Structured Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BT3FN0DND",
+          "mode": "list",
+          "cachedResultName": "alert"
+        },
+        "text": "=🚨 High Priority Support Message\n\n📌 Category: {{ $json.output.category }}\n🔥 Priority: {{ $json.output.priority }}\n😊 Sentiment: {{ $json.output.sentiment }}\n👤 Needs Human: {{ $json.output.needs_human }}\n\n📝 Summary:\n{{ $('AI Agent').item.json.output.summary }}\n\n📧 Original Message:\n{{ $('Edit Fields').item.json.email }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        816,
+        -96
+      ],
+      "id": "1b4a38b7-71b6-40e6-bdf5-f785275baef2",
+      "name": "Send a message",
+      "webhookId": "56a6344c-5870-42d0-8157-2666bc915e0f",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "jH2zAogq3gUqDYr3",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1CWmbd7wUaJyiFY9LEjea3zfVMOc_35GVgfM9CQKYOcw",
+          "mode": "list",
+          "cachedResultName": "Support Email Triage",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWmbd7wUaJyiFY9LEjea3zfVMOc_35GVgfM9CQKYOcw/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWmbd7wUaJyiFY9LEjea3zfVMOc_35GVgfM9CQKYOcw/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Category": "={{ $json.output.category }}",
+            "Priority": "={{ $json.output.priority }}",
+            "Sentiment": "={{ $('AI Agent').item.json.output.sentiment }}",
+            "Needs Human": "={{ $('AI Agent').item.json.output.needs_human }}",
+            "Summary": "={{ $('AI Agent').item.json.output.summary }}",
+            "Message": "={{ $('Gmail Trigger').item.json.snippet }}",
+            "Subject": "={{ $('Gmail Trigger').item.json.Subject }}",
+            "Sender": "={{ $('Gmail Trigger').item.json.From }}",
+            "Timestamp": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Sender",
+              "displayName": "Sender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Priority",
+              "displayName": "Priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Needs Human",
+              "displayName": "Needs Human",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Summary",
+              "displayName": "Summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        96
+      ],
+      "id": "6670eb2d-f535-474a-879e-4f1ede33d00e",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBeMF81byJz6Ljsl",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "q2U401QqTI7mCqwU",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "saveDataErrorExecution": "all"
+  },
+  "versionId": "76afc776-9488-446e-b3d3-c81a41acdc8c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9679a42609581b2fb4b8349c27cb9459b649e2f8d5647fa704039898a840b8a3"
+  },
+  "nodeGroups": [],
+  "id": "crt3Xz7uIqi2viEp",
+  "tags": []
+}

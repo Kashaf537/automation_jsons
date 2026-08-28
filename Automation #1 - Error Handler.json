@@ -1,0 +1,246 @@
+{
+  "name": "Automation #1 - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "65540557-9299-455e-ba2c-cde4234ab4cc",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1bqs6MbylJNSfxeo4kGXJoPdiY2MuIQkJ0ZBJXSlV0Fk",
+          "mode": "list",
+          "cachedResultName": "Automation Error Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bqs6MbylJNSfxeo4kGXJoPdiY2MuIQkJ0ZBJXSlV0Fk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bqs6MbylJNSfxeo4kGXJoPdiY2MuIQkJ0ZBJXSlV0Fk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Error Message": "={{ $json['Error Message'] }}",
+            "Execution ID": "={{ $json['Execution ID'] }}",
+            "Timestamp": "={{ $now }}",
+            "Failed Node": "={{ $json['Failed Node'] }}",
+            "Workflow": "={{ $json.Workflow }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Failed Node",
+              "displayName": "Failed Node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Execution ID",
+              "displayName": "Execution ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "6270dbe3-f23a-42e1-9e85-ae85f8c07cdb",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBeMF81byJz6Ljsl",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf365517-ef90-4790-97b9-91e952f998e2",
+              "name": "fallback_status",
+              "value": "Human review required",
+              "type": "string"
+            },
+            {
+              "id": "1b0438e2-2dea-4c33-a21b-50e52cc94ea2",
+              "name": "fallback_message",
+              "value": "⚠️ AI classification failed.  The incoming message could not be processed automatically. Please review it manually.",
+              "type": "string"
+            },
+            {
+              "id": "53f37733-a163-4656-8bc4-a0882b24fc6b",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "a5304cc5-737b-4d22-939f-243bb451ec61",
+              "name": "Workflow",
+              "value": "={{ $json.workflow.name }}",
+              "type": "string"
+            },
+            {
+              "id": "db0b5222-5b20-400e-a622-58d0f73756b5",
+              "name": "Error Message",
+              "value": "={{ $json.execution.error.message }}",
+              "type": "string"
+            },
+            {
+              "id": "00e22ca8-e7a5-4e74-b1aa-5845579605fd",
+              "name": "Failed Node",
+              "value": "={{ $json.execution.lastNodeExecuted }}",
+              "type": "string"
+            },
+            {
+              "id": "090a79c0-1cce-444d-860e-a7da852e6343",
+              "name": "Execution ID",
+              "value": "={{ $json.execution.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "bdaaf129-9196-4e94-8001-0f6447a2c117",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BT1GJPZ50",
+          "mode": "list",
+          "cachedResultName": "social"
+        },
+        "text": "={{ $json.fallback_message }}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        448,
+        144
+      ],
+      "id": "83875182-c49e-4de4-99fd-8bbe11e7b6e3",
+      "name": "Send a message",
+      "webhookId": "2f1b04c8-4d7f-448a-addb-638d38210b85",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "jH2zAogq3gUqDYr3",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6936a368-324a-448e-9558-1ce77e506729",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9679a42609581b2fb4b8349c27cb9459b649e2f8d5647fa704039898a840b8a3"
+  },
+  "nodeGroups": [],
+  "id": "q2U401QqTI7mCqwU",
+  "tags": []
+}

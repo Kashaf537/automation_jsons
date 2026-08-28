@@ -1,0 +1,195 @@
+{
+  "name": "Error-handler-Automation2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f47dec54-c133-424e-af76-a11e0504d330",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2db3348c-b2a7-4926-a966-6a26e0d557a4",
+              "name": "timestamp",
+              "value": "={{ $now }}",
+              "type": "string"
+            },
+            {
+              "id": "4c781cb4-3c56-46fc-8937-ed80b333258e",
+              "name": "workflow",
+              "value": "=Automation #2",
+              "type": "string"
+            },
+            {
+              "id": "f975663a-59da-4f04-b40a-9700b48d663d",
+              "name": "row_id",
+              "value": "={{ $json.execution.id }}",
+              "type": "string"
+            },
+            {
+              "id": "f917508d-cd32-4c5c-8154-616887d65138",
+              "name": "status",
+              "value": "FAILED",
+              "type": "string"
+            },
+            {
+              "id": "c68068fd-89e5-4e50-82d1-5de24f718353",
+              "name": "error_message",
+              "value": "=AI output validation failed",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ea3136f8-474f-412d-b4b6-26c2f945f853",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Tp-2-42t5qeYRg9Yt7HsbWcH5KEeX9ZRIulzmszuQQQ",
+          "mode": "list",
+          "cachedResultName": "Automation_2_Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tp-2-42t5qeYRg9Yt7HsbWcH5KEeX9ZRIulzmszuQQQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tp-2-42t5qeYRg9Yt7HsbWcH5KEeX9ZRIulzmszuQQQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now }}",
+            "workflow": "=Automation # 2",
+            "row_id": "={{ $json.row_id }}",
+            "status": "=FAILED",
+            "message": "=AI output validation failed"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_id",
+              "displayName": "row_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d26b8a50-4296-4475-85cf-ea7786809f6a",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "VBeMF81byJz6Ljsl",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "cf8006b6-3dbc-41cb-8955-81fabd05e8c0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9679a42609581b2fb4b8349c27cb9459b649e2f8d5647fa704039898a840b8a3"
+  },
+  "nodeGroups": [],
+  "id": "GE5jLfDPbyFSPvzS",
+  "tags": []
+}
