@@ -67,14 +67,14 @@
           "value": "1Tp-2-42t5qeYRg9Yt7HsbWcH5KEeX9ZRIulzmszuQQQ",
           "mode": "list",
           "cachedResultName": "Automation_2_Logs",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tp-2-42t5qeYRg9Yt7HsbWcH5KEeX9ZRIulzmszuQQQ/edit?usp=drivesdk"
+          "cachedResultUrl": "your google sheet "
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Tp-2-42t5qeYRg9Yt7HsbWcH5KEeX9ZRIulzmszuQQQ/edit#gid=0"
+          "cachedResultUrl": "your sheet"
         },
         "columns": {
           "mappingMode": "defineBelow",

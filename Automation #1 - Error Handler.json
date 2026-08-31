@@ -20,14 +20,14 @@
           "value": "1bqs6MbylJNSfxeo4kGXJoPdiY2MuIQkJ0ZBJXSlV0Fk",
           "mode": "list",
           "cachedResultName": "Automation Error Log",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bqs6MbylJNSfxeo4kGXJoPdiY2MuIQkJ0ZBJXSlV0Fk/edit?usp=drivesdk"
+          "cachedResultUrl": "your sheet"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1bqs6MbylJNSfxeo4kGXJoPdiY2MuIQkJ0ZBJXSlV0Fk/edit#gid=0"
+          "cachedResultUrl": "your sheet"
         },
         "columns": {
           "mappingMode": "defineBelow",

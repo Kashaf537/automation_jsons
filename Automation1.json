@@ -1,5 +1,5 @@
 {
-  "name": "Vaultx",
+  "name": "Automation1",
   "nodes": [
     {
       "parameters": {
@@ -194,14 +194,14 @@
           "value": "1CWmbd7wUaJyiFY9LEjea3zfVMOc_35GVgfM9CQKYOcw",
           "mode": "list",
           "cachedResultName": "Support Email Triage",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWmbd7wUaJyiFY9LEjea3zfVMOc_35GVgfM9CQKYOcw/edit?usp=drivesdk"
+          "cachedResultUrl": "your sheet"
         },
         "sheetName": {
           "__rl": true,
           "value": "gid=0",
           "mode": "list",
           "cachedResultName": "Sheet1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1CWmbd7wUaJyiFY9LEjea3zfVMOc_35GVgfM9CQKYOcw/edit#gid=0"
+          "cachedResultUrl": "your sheet"
         },
         "columns": {
           "mappingMode": "defineBelow",
